@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "code-review-graph": {
+      "command": "uv",
+      "args": [
+        "run",
+        "code-review-graph",
+        "serve"
+      ],
+      "cwd": "D:\\cjj\\workdesk\\SalesLedger",
+      "type": "stdio"
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--autoConnect"
+      ],
+      "type": "stdio"
+    }
+  }
+}

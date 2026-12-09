@@ -52,9 +52,7 @@ export function createAttendanceController({ api, dom, showToast }) {
 
       // 更新统计信息
       const count = attendanceData.length;
-      const baseSalary = count * 400;
       dom.attendanceDaysCount.textContent = `${count} 天`;
-      dom.attendanceBaseSalary.textContent = `¥${baseSalary.toLocaleString()}`;
 
       // 更新今日打卡按钮状态
       updateTodayButton();

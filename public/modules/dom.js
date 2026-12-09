@@ -49,7 +49,6 @@ export function collectDom(root) {
     attendanceNextMonth: $('#attendanceNextMonth'),
     attendanceCheckinBtn: $('#attendanceCheckinBtn'),
     attendanceDaysCount: $('#attendanceDaysCount'),
-    attendanceBaseSalary: $('#attendanceBaseSalary'),
     attendanceCalendar: $('#attendanceCalendar'),
     attendanceCalendarDays: $('#attendanceCalendarDays'),
     fab: $('#fab'),
