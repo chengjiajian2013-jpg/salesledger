@@ -57,6 +57,19 @@ export async function handleSummary(request, env) {
     .bind(...bindings)
     .all();
 
+  // v1.1: 查询打卡天数（仅公司交易需要）
+  const attendanceResult = await env.DB
+    .prepare(`
+      SELECT COUNT(*) AS count
+      FROM attendance
+      WHERE date >= ? AND date <= ?
+    `)
+    .bind(startDate, endDate)
+    .first();
+
+  const attendanceDays = attendanceResult.count;
+  const baseSalary = attendanceDays * 400;
+
   return Response.json({
     data: {
       period: { startDate, endDate },
@@ -66,6 +79,8 @@ export async function handleSummary(request, env) {
       totalProfit,
       transactionCount: count,
       averageProfit,
+      attendanceDays,
+      baseSalary,
       byChannel: byChannel.results.map(c => ({
         channel: c.channel, profit: round2(c.profit), count: c.count,
       })),

@@ -105,6 +105,9 @@ npm run deploy
 | PUT | `/transactions/:id` | 更新交易 |
 | DELETE | `/transactions/:id` | 删除交易 |
 | GET | `/summary` | 汇总统计（支持按月、按渠道） |
+| GET | `/attendance` | 打卡记录列表（v1.1 新增） |
+| POST | `/attendance` | 创建打卡记录（v1.1 新增） |
+| DELETE | `/attendance/:date` | 删除打卡记录（v1.1 新增） |
 
 详细契约见 **[docs/api-contract.md](docs/api-contract.md)**
 
@@ -134,6 +137,8 @@ CREATE TABLE transactions (
 - `direct` - 直营（基本工资 + 10% 佣金）
 - `recovery` - 回收（基本工资 + 5% 佣金）
 - `other` - 个人（100% 利润，无基本工资）
+
+**v1.1 变更：** 基本工资从固定 ¥8,000/月改为打卡制（每打卡一天 ¥400）
 
 ---
 
@@ -232,6 +237,8 @@ npm run deploy               # 部署到生产环境（需在 main 分支）
 - ✅ iOS 适配（安全区域、键盘、触摸优化）
 - ✅ 小猫加载动画
 - ✅ 测试环境独立部署
+- ✅ 打卡功能（v1.1 新增）
+- ✅ 打卡制底薪计算（v1.1 新增）
 
 ## V2 Backlog（禁止在 V1 实现）
 
@@ -245,5 +252,5 @@ npm run deploy               # 部署到生产环境（需在 main 分支）
 
 ---
 
-**最后更新**: 2026-08-07  
-**维护者**: AI (Claude Opus 4.8)
+**最后更新**: 2026-08-10  
+**维护者**: AI (Claude Sonnet 5.5)

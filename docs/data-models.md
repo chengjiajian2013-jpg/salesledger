@@ -80,9 +80,68 @@ interface UpdateTransactionInput {
 
 ---
 
-## 2. 枚举定义
+## 2. 打卡记录：Attendance（v1.1 新增）
 
-### 2.1 Channel（销售渠道）
+### 2.1 持久化模型（D1 表结构）
+
+```sql
+CREATE TABLE attendance (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  date       TEXT    NOT NULL UNIQUE,                    -- 'YYYY-MM-DD'，每天只能有一条记录
+  note       TEXT    NOT NULL DEFAULT '',                 -- 可选备注
+  created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_attendance_date ON attendance(date DESC);
+```
+
+> **设计决策**:
+> 1. `date` 字段使用 UNIQUE 约束，确保每天只能打卡一次
+> 2. 支持补打卡（插入历史日期）和删除打卡记录
+> 3. 打卡记录独立于交易记录，可能存在"打卡但无交易"的情况
+
+### 2.2 输出模型（API 响应）
+
+```typescript
+interface Attendance {
+  id: number;                 // 服务端生成，自增
+  date: string;               // 'YYYY-MM-DD'
+  note: string;               // 可能为空串
+  createdAt: string;          // ISO-8601
+  updatedAt: string;          // ISO-8601
+}
+```
+
+### 2.3 创建输入模型
+
+```typescript
+interface CreateAttendanceInput {
+  date: string;               // 必填，'YYYY-MM-DD'
+  note?: string;              // 选填，备注
+}
+```
+
+### 2.4 校验规则
+
+| 字段 | 规则 | 错误码 |
+|------|------|--------|
+| `date` | 必填 | `REQUIRED` |
+| `date` | 合法 ISO 日期 | `INVALID_FORMAT` |
+| `date` | 不能重复 | `DUPLICATE_DATE` |
+| `note` | ≤ 200 | `LENGTH_OUT_OF_RANGE` |
+
+### 2.5 底薪计算规则
+
+- **公司交易底薪** = 打卡天数 × 400 元/天
+- **个人交易** 不受打卡影响（依然是 100% 利润）
+- **历史数据**（2026-08 之前）不受影响，保持原有计算方式
+
+---
+
+## 3. 枚举定义
+
+### 3.1 Channel（销售渠道）
 
 | 值 | 中文 | 说明 |
 |----|------|------|
@@ -104,9 +163,9 @@ export const CHANNEL_OPTIONS = [
 
 ---
 
-## 3. 校验规则（服务端为唯一真值）
+## 4. 校验规则（服务端为唯一真值）
 
-### 3.1 字段级规则
+### 4.1 字段级规则
 
 | 字段 | 规则 | 错误码 |
 |------|------|--------|
@@ -126,7 +185,7 @@ export const CHANNEL_OPTIONS = [
 | `price` | ≥ cost | `PRICE_BELOW_COST` |
 | `note` | ≤ 500 | `LENGTH_OUT_OF_RANGE` |
 
-### 3.2 校验响应格式
+### 4.2 校验响应格式
 
 ```json
 {
@@ -143,9 +202,9 @@ export const CHANNEL_OPTIONS = [
 
 ---
 
-## 4. 统计模型
+## 5. 统计模型
 
-### 4.1 Summary 响应
+### 5.1 Summary 响应
 
 ```typescript
 interface Summary {
@@ -158,6 +217,8 @@ interface Summary {
   totalProfit: number;         // 总利润
   transactionCount: number;    // 交易笔数
   averageProfit: number;       // 笔均利润
+  attendanceDays: number;      // 打卡天数（v1.1 新增）
+  baseSalary: number;          // 底薪 = attendanceDays × 400（v1.1 新增）
   byChannel: ChannelSummary[]; // 按渠道聚合
   daily: DailySummary[];       // 按日聚合
 }
@@ -179,15 +240,17 @@ interface DailySummary {
 }
 ```
 
-### 4.2 计算规则
+### 5.2 计算规则
 
 - `totalProfit` = Σ(price - cost)
 - `averageProfit` = totalProfit / transactionCount（保留 2 位小数，count=0 时为 0）
+- `attendanceDays` = 期间内打卡记录的天数（v1.1 新增）
+- `baseSalary` = attendanceDays × 400（v1.1 新增，仅适用于公司交易）
 - `daily` 数组包含期间内**每一天**，无交易的日期 revenue/profit/count 为 0
 
 ---
 
-## 5. 前端衍生状态（非持久化）
+## 6. 前端衍生状态（非持久化）
 
 前端运行时维护的**本地状态**，不来自 API：
 
@@ -195,6 +258,7 @@ interface DailySummary {
 // 前端应用状态
 const appState = {
   transactions: [],            // 当前页数据
+  attendance: [],              // 打卡记录（v1.1 新增）
   meta: { pagination: {...} }, // 分页信息
   filters: {                   // 当前筛选条件
     startDate: '2026-07-01',
@@ -214,7 +278,7 @@ const appState = {
 
 ---
 
-## 6. 不变量（Invariants）
+## 7. 不变量（Invariants）
 
 以下约束**永远为真**，任何实现不得违反：
 
@@ -224,18 +288,20 @@ const appState = {
 4. `id` 全局唯一且单调递增
 5. `updatedAt` ≥ `createdAt`
 6. 删除操作**物理删除**（非软删除），V1 不做审计
+7. 每个日期最多有一条打卡记录（v1.1 新增）
+8. 公司交易底薪 = 打卡天数 × 400 元（v1.1 新增）
 
 ---
 
-## 7. 金额处理规则
+## 8. 金额处理规则
 
-### 7.1 精度
+### 8.1 精度
 
 - 输入：最多接受 2 位小数
 - 存储：以`REAL`存储（SQLite），显示时格式化为 2 位小数
 - 计算：JS 端使用 `Math.round(value * 100) / 100` 避免浮点误差
 
-### 7.2 显示格式
+### 8.2 显示格式
 
 ```javascript
 function formatCurrency(value) {
@@ -246,8 +312,9 @@ function formatCurrency(value) {
 
 ---
 
-## 8. 版本历史
+## 9. 版本历史
 
 | 版本 | 日期 | 变更 |
 |------|------|------|
 | v1.0 | 2026-07-31 | 初始数据模型 |
+| v1.1 | 2026-08-10 | 新增打卡功能，取消固定底薪，改为打卡制（400元/天） |

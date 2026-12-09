@@ -1,6 +1,6 @@
 // SalesLedger - monthly statistics controller
 
-const BASE_SALARY = 8000;
+// v1.1: 底薪计算改为打卡制度（打卡天数 × 400）
 
 export function buildMonthRanges(year) {
   return Array.from({ length: 12 }, (_, index) => {
@@ -77,6 +77,8 @@ export function createMonthlyStatsController({ api, dom, formatCurrency, showToa
             personalProfit: personal.totalProfit || 0,
             companyCount: company.transactionCount || 0,
             personalCount: personal.transactionCount || 0,
+            baseSalary: company.baseSalary || 0,  // v1.1: 从 API 获取底薪
+            attendanceDays: company.attendanceDays || 0,  // v1.1: 打卡天数
           };
         } catch {
           return {
@@ -85,6 +87,8 @@ export function createMonthlyStatsController({ api, dom, formatCurrency, showToa
             personalProfit: 0,
             companyCount: 0,
             personalCount: 0,
+            baseSalary: 0,
+            attendanceDays: 0,
           };
         }
       }));
@@ -102,10 +106,16 @@ export function createMonthlyStatsController({ api, dom, formatCurrency, showToa
     }
 
     dom.monthlyList.innerHTML = months.map(month => {
-      const companyTotal = month.companyProfit + BASE_SALARY;
+      const baseSalary = (month.attendanceDays || 0) * 400;  // 打卡天数 × 400
+      const companyTotal = month.companyProfit + baseSalary;
       const totalIncome = companyTotal + month.personalProfit;
       const totalCount = month.companyCount + month.personalCount;
       if (totalCount === 0) return '';
+
+      // 显示打卡天数和底薪
+      const salaryDetail = month.attendanceDays > 0
+        ? `底薪¥${baseSalary.toLocaleString()}（${month.attendanceDays}天 × ¥400）+ 利润${formatCurrency(month.companyProfit)}`
+        : `底薪¥0（未打卡）+ 利润${formatCurrency(month.companyProfit)}`;
 
       return `
         <div class="monthly-card" data-year="${month.year}" data-month="${month.month}">
@@ -117,7 +127,7 @@ export function createMonthlyStatsController({ api, dom, formatCurrency, showToa
             <div class="monthly-card__stat">
               <div class="monthly-card__stat-label">公司收入</div>
               <div class="monthly-card__stat-value">${formatCurrency(companyTotal)}</div>
-              <div class="monthly-card__stat-detail">底薪¥8,000 + 利润${formatCurrency(month.companyProfit)}</div>
+              <div class="monthly-card__stat-detail">${salaryDetail}</div>
             </div>
             <div class="monthly-card__stat">
               <div class="monthly-card__stat-label">个人收入</div>
