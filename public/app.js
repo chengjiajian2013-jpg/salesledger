@@ -514,10 +514,10 @@ async function updateHeaderMonthlyTotal() {
     const companyData = companyRes.data || companyRes;
     const personalData = personalRes.data || personalRes;
 
-    const BASE_SALARY = 8000; // 公司底薪
+    const baseSalary = parseFloat(companyData.baseSalary) || 0; // 打卡底薪（天数 × 400）
     const companyProfit = parseFloat(companyData.totalProfit) || 0;
     const personalProfit = parseFloat(personalData.totalProfit) || 0;
-    const companyTotal = companyProfit + BASE_SALARY;
+    const companyTotal = companyProfit + baseSalary;
     const personalTotal = personalProfit;
     const monthlyTotal = companyTotal + personalTotal;
 
@@ -543,14 +543,16 @@ function renderSummary(s) {
   if (!s) { el.headerSubtitle.textContent = '暂无数据'; return; }
   const seller = state.filters.seller;
   const profit = s.totalProfit;
-  const BASE_SALARY = 8000;
+  const baseSalary = s.baseSalary || 0; // 打卡底薪（天数 × 400）
+  const attendanceDays = s.attendanceDays || 0;
 
   let cards;
   if (seller === 'company') {
+    const salaryLabel = attendanceDays > 0 ? `底薪（${attendanceDays}天）` : '底薪';
     cards = [
-      { label: '底薪', value: formatCurrency(BASE_SALARY), cls: 'stat-card--base' },
+      { label: salaryLabel, value: formatCurrency(baseSalary), cls: 'stat-card--base' },
       { label: '提成', value: formatCurrency(profit) },
-      { label: '总数', value: formatCurrency(BASE_SALARY + profit), cls: 'stat-card--profit' },
+      { label: '总数', value: formatCurrency(baseSalary + profit), cls: 'stat-card--profit' },
     ];
   } else {
     cards = [
