@@ -1,6 +1,6 @@
 // SalesLedger - monthly statistics controller
 
-const BASE_SALARY = 8000;  // 固定底薪 8000 元
+// v1.1: 底薪计算改为打卡制度（打卡天数 × 400）
 
 export function buildMonthRanges(year) {
   return Array.from({ length: 12 }, (_, index) => {
@@ -106,15 +106,16 @@ export function createMonthlyStatsController({ api, dom, formatCurrency, showToa
     }
 
     dom.monthlyList.innerHTML = months.map(month => {
-      const companyTotal = month.companyProfit + BASE_SALARY;
+      const baseSalary = (month.attendanceDays || 0) * 400;  // 打卡天数 × 400
+      const companyTotal = month.companyProfit + baseSalary;
       const totalIncome = companyTotal + month.personalProfit;
       const totalCount = month.companyCount + month.personalCount;
       if (totalCount === 0) return '';
 
-      // 显示打卡天数（如果有）
+      // 显示打卡天数和底薪
       const salaryDetail = month.attendanceDays > 0
-        ? `底薪¥8,000 + 利润${formatCurrency(month.companyProfit)}（本月打卡 ${month.attendanceDays} 天）`
-        : `底薪¥8,000 + 利润${formatCurrency(month.companyProfit)}`;
+        ? `底薪¥${baseSalary.toLocaleString()}（${month.attendanceDays}天 × ¥400）+ 利润${formatCurrency(month.companyProfit)}`
+        : `底薪¥0（未打卡）+ 利润${formatCurrency(month.companyProfit)}`;
 
       return `
         <div class="monthly-card" data-year="${month.year}" data-month="${month.month}">
