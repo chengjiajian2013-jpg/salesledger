@@ -13,6 +13,7 @@ import { bootstrapAuthenticatedApp } from './modules/app-bootstrap.js';
 import { createViewRouter } from './modules/view-router.js';
 import { createTransactionController } from './modules/transactions.js';
 import { createMonthlyStatsController } from './modules/monthly-stats.js';
+import { createAttendanceController } from './modules/attendance.js';
 import { createIdempotentBinder } from './modules/events.js';
 import {
   extractAIData,
@@ -151,6 +152,7 @@ let loadTransactions;
 let refreshAll;
 let handleSubmit;
 let monthlyStatsController;
+let attendanceController;
 let loadMonthlyStats;
 let bindEventsOnce;
 
@@ -1981,6 +1983,12 @@ function openTransactionModal(result, formInfo, goodsList) {
   });
   ({ loadMonthlyStats } = monthlyStatsController);
 
+  attendanceController = createAttendanceController({
+    api,
+    dom: el,
+    showToast,
+  });
+
   transactionController = createTransactionController({
     api,
     state,
@@ -2005,6 +2013,7 @@ function openTransactionModal(result, formInfo, goodsList) {
     dom: el,
     onTransactions: () => refreshAll(),
     onMonthly: () => loadMonthlyStats(),
+    onAttendance: () => attendanceController.init(),
     onAI: () => loadAIView(),
   });
 

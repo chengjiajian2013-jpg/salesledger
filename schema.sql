@@ -2,6 +2,7 @@
 -- 支持：公司/个人双轨、渠道佣金比例、成本/售价可选
 
 DROP TABLE IF EXISTS transactions;
+DROP TABLE IF EXISTS attendance;
 DROP TABLE IF EXISTS fenghua_categories;
 DROP TABLE IF EXISTS fenghua_entries;
 DROP TABLE IF EXISTS fenghua_todos;
@@ -30,6 +31,17 @@ CREATE TABLE transactions (
 CREATE INDEX idx_transactions_date ON transactions(date);
 CREATE INDEX idx_transactions_seller ON transactions(seller);
 CREATE INDEX idx_transactions_channel ON transactions(channel);
+
+-- 打卡记录表（v1.1 新增）
+CREATE TABLE attendance (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  date       TEXT    NOT NULL UNIQUE,                    -- 'YYYY-MM-DD'，每天只能有一条记录
+  note       TEXT    NOT NULL DEFAULT '',                 -- 可选备注
+  created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX idx_attendance_date ON attendance(date DESC);
 
 CREATE TABLE fenghua_categories (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -76,18 +76,24 @@ SalesLedger is a personal sales ledger for tracking individual and company trans
 - **其他 (other/personal):** Personal side business, 100% profit to seller
 
 **Compensation model:**
-- Company sales: ¥8,000/month base + channel-specific commission
+- Company sales: 打卡底薪（每打卡一天 ¥400）+ channel-specific commission
 - Personal sales: 100% profit (no base salary component)
 
-**Current state:** v1.0 deployed to production (2026-08-07)
+**v1.1 变更（2026-08-10）:**
+- 取消固定底薪 ¥8,000/month
+- 新增打卡功能：每打卡一天可获得 ¥400 底薪
+- 月度收入 = 打卡天数 × 400 + 渠道佣金
+
+**Current state:** v1.1 deployed (2026-08-10)
 - Authentication: 4-digit numeric passcode
   - 测试环境: 1234 (hardcoded)
   - 生产环境: 通过 Cloudflare Secret 配置
-- UI: iPhone-style keypad, dual-tab structure (Transactions/Monthly Stats)
+- UI: iPhone-style keypad, three-tab structure (Transactions/Monthly Stats/Attendance)
 - Transaction list with company/personal toggle
-- Monthly statistics with earnings breakdown
+- Monthly statistics with earnings breakdown (打卡制底薪)
+- Attendance tracking with calendar view
 - Loading animation: CSS3 cat spinner (统一背景色)
-- Test environment: Independent database with 19 test transactions
+- Test environment: Independent database with test data
 
 **Not yet built (v2 backlog):**
 - PWA offline support
@@ -98,5 +104,5 @@ SalesLedger is a personal sales ledger for tracking individual and company trans
 
 ---
 
-**Last updated:** 2026-08-07  
-**Maintained by:** Product owner & Claude Opus 4.8
+**Last updated:** 2026-08-10  
+**Maintained by:** Product owner & Claude Sonnet 5.5

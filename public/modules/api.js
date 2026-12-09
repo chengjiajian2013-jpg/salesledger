@@ -163,5 +163,8 @@ export const api = {
   createFenghuaTodo: (body) => request('/fenghua/todos', { method: 'POST', body }),
   updateFenghuaTodo: (id, body) => request(`/fenghua/todos/${id}`, { method: 'PATCH', body }),
   deleteFenghuaTodo: (id) => request(`/fenghua/todos/${id}`, { method: 'DELETE' }),
+  listAttendance: (params) => request('/attendance', { params }),
+  createAttendance: (body) => request('/attendance', { method: 'POST', body }),
+  deleteAttendance: (date) => request(`/attendance/${date}`, { method: 'DELETE' }),
   health: () => request('/health'),
 };

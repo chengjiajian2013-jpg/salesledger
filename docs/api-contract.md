@@ -64,7 +64,7 @@
 
 ### 1.5 错误码
 
-实现中使用的主要错误码：`UNAUTHORIZED`、`CONFIG_ERROR`、`MALFORMED_JSON`、`INVALID_JSON`、`INVALID_QUERY`、`VALIDATION_ERROR`、`CATEGORY_EXISTS`、`RESOURCE_NOT_FOUND`、`METHOD_NOT_ALLOWED`、`INTERNAL_ERROR`。
+实现中使用的主要错误码：`UNAUTHORIZED`、`CONFIG_ERROR`、`MALFORMED_JSON`、`INVALID_JSON`、`INVALID_QUERY`、`VALIDATION_ERROR`、`CATEGORY_EXISTS`、`DUPLICATE_DATE`、`RESOURCE_NOT_FOUND`、`METHOD_NOT_ALLOWED`、`INTERNAL_ERROR`。
 
 ---
 
@@ -178,11 +178,17 @@ Authorization: Bearer <token>
     "totalProfit": 700,
     "transactionCount": 1,
     "averageProfit": 700,
+    "attendanceDays": 20,
+    "baseSalary": 8000,
     "byChannel": [{ "channel": "quota", "profit": 700, "count": 1 }],
     "daily": [{ "date": "2026-08-20", "profit": 700, "count": 1 }]
   }
 }
 ```
+
+**v1.1 新增字段（2026-08-10）：**
+- `attendanceDays`：期间内的打卡天数
+- `baseSalary`：底薪 = attendanceDays × 400（仅适用于公司交易）
 
 ### 3.7 `GET /api/v1/reports/export`
 
@@ -197,7 +203,90 @@ Authorization: Bearer <token>
 
 ---
 
-## 4. 风华记账 API
+## 4. 打卡 API（v1.1 新增）
+
+打卡记录独立于交易，用于计算公司交易的底薪（打卡天数 × 400 元/天）。
+
+### 4.1 `GET /api/v1/attendance`
+
+查询指定月份的打卡记录。
+
+**查询参数：**
+
+| 参数 | 说明 |
+|------|------|
+| `year` | 年份，4 位数字，必填 |
+| `month` | 月份，1-12，必填 |
+
+**响应示例：**
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "date": "2026-08-01",
+      "note": "",
+      "createdAt": "2026-08-01T09:00:00.000Z",
+      "updatedAt": "2026-08-01T09:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "count": 20,
+    "period": {
+      "year": 2026,
+      "month": 8
+    }
+  }
+}
+```
+
+### 4.2 `POST /api/v1/attendance`
+
+创建打卡记录（可补打卡）。
+
+**请求体：**
+
+```json
+{
+  "date": "2026-08-20",
+  "note": "正常打卡"
+}
+```
+
+**字段规则：**
+- `date`：必填，`YYYY-MM-DD` 格式，不能重复（同一天只能有一条记录）
+- `note`：可选，最多 200 字符
+
+**成功响应（201）：**
+
+```json
+{
+  "data": {
+    "id": 1,
+    "date": "2026-08-20",
+    "note": "正常打卡",
+    "createdAt": "2026-08-20T09:00:00.000Z",
+    "updatedAt": "2026-08-20T09:00:00.000Z"
+  }
+}
+```
+
+**错误响应：**
+- 409 `DUPLICATE_DATE`：该日期已打卡
+- 422 `VALIDATION_ERROR`：字段校验失败
+
+### 4.3 `DELETE /api/v1/attendance/:date`
+
+删除指定日期的打卡记录。`:date` 为 `YYYY-MM-DD` 格式。
+
+**成功响应：** 204 No Content
+
+**错误响应：** 404 `RESOURCE_NOT_FOUND`（该日期无打卡记录）
+
+---
+
+## 5. 风华记账 API
 
 风华是普通个人收支工具，不涉及 Joeyzou 交易字段。账目、待办和自定义类目分别写入 `fenghua_entries`、`fenghua_todos`、`fenghua_categories`，三者都与 `transactions` 隔离。
 
@@ -234,7 +323,7 @@ Authorization: Bearer <token>
 
 ---
 
-## 5. 前端消费约定
+## 6. 前端消费约定
 
 `public/modules/api.js` 统一加入 `Content-Type` 和当前 `sessionStorage` 中的 Bearer Token；204 直接返回 `null`；401 清除 Token 并触发重新登录；其他错误转为带 `code`、`details`、`status` 的 Error。
 
@@ -242,7 +331,7 @@ Authorization: Bearer <token>
 
 ---
 
-## 6. 变更策略
+## 7. 变更策略
 
 允许新增可选字段、响应字段、端点和错误码；删除或重命名字段、改变字段类型或必填性时必须升级 API 版本。
 

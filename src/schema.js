@@ -28,6 +28,16 @@ export const SCHEMA_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS idx_transactions_seller ON transactions(seller)`,
   `CREATE INDEX IF NOT EXISTS idx_transactions_channel ON transactions(channel)`,
 
+  // 打卡记录表（v1.1 新增）
+  `CREATE TABLE IF NOT EXISTS attendance (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    date       TEXT    NOT NULL UNIQUE,
+    note       TEXT    NOT NULL DEFAULT '',
+    created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_attendance_date ON attendance(date DESC)`,
+
   // 风华自定义类目：与 Joeyzou 交易和 Fenghua 账目都独立
   `CREATE TABLE IF NOT EXISTS fenghua_categories (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,

@@ -10,6 +10,7 @@ import { handleFenghuaEntries, handleFenghuaEntry } from './fenghua.js';
 import { handleFenghuaCategories } from './fenghuaCategories.js';
 import { handleFenghuaTodos, handleFenghuaTodo } from './todos.js';
 import { handleReportExport } from './reports.js';
+import { handleGetAttendance, handleCreateAttendance, handleDeleteAttendance } from './attendance.js';
 import {
   handleGetChats,
   handleCreateChat,
@@ -115,6 +116,13 @@ export default {
             response = await handleReportExport(request, env);
           } else if (path === '/api/v1/options' && method === 'GET') {
             response = await handleOptions(env);
+          } else if (path === '/api/v1/attendance' && method === 'GET') {
+            response = await handleGetAttendance(request, env);
+          } else if (path === '/api/v1/attendance' && method === 'POST') {
+            response = await handleCreateAttendance(request, env);
+          } else if (path.match(/^\/api\/v1\/attendance\/[\d-]+$/) && method === 'DELETE') {
+            const date = path.split('/').pop();
+            response = await handleDeleteAttendance(request, env, date);
           } else if (path === '/api/v1/fenghua/entries' && ['GET', 'POST'].includes(method)) {
             response = await handleFenghuaEntries(request, env);
           } else if (path.match(/^\/api\/v1\/fenghua\/entries\/\d+$/) && ['PATCH', 'DELETE'].includes(method)) {

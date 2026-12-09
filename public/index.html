@@ -142,6 +142,169 @@ body {
 .stat-card--profit .stat-card__label { color: var(--gold-text); }
 .stat-card--base .stat-card__value { color: var(--text-2); }
 
+/* ═══ ATTENDANCE (打卡) ═══ */
+.attendance-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* 今日打卡按钮 */
+.attendance-checkin-btn {
+  width: 100%;
+  height: 56px;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  background: var(--gold-soft);
+  color: var(--gold-text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  margin-top: 16px;
+}
+.attendance-checkin-btn:hover {
+  background: var(--gold);
+  color: var(--surface);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.attendance-checkin-btn:active {
+  transform: translateY(0);
+}
+.attendance-checkin-btn--checked {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+.attendance-checkin-btn--checked:hover {
+  background: var(--success);
+  color: var(--surface);
+}
+.attendance-checkin-btn svg {
+  flex-shrink: 0;
+}
+
+.attendance-summary {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 20px;
+}
+.attendance-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  text-align: center;
+}
+.attendance-stat__label {
+  display: block;
+  font-size: 0.7rem;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.attendance-stat__value {
+  display: block;
+  font-family: var(--font-numeric);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* 日历视图 */
+.calendar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-top: 16px;
+}
+.calendar__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.calendar__weekday {
+  text-align: center;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 8px 0;
+}
+.calendar__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+.calendar__day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  position: relative;
+  user-select: none;
+}
+.calendar__day:hover {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  transform: scale(1.05);
+}
+.calendar__day--other-month {
+  color: var(--text-3);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.calendar__day--other-month:hover {
+  transform: none;
+  border-color: var(--border);
+  background: var(--surface-2);
+}
+.calendar__day--today {
+  border-color: var(--info);
+  background: var(--info-soft);
+  color: var(--info);
+  font-weight: 700;
+}
+.calendar__day--checked {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+  font-weight: 700;
+}
+.calendar__day--checked::after {
+  content: '✓';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 0.6rem;
+  color: var(--success);
+}
+.calendar__day--checked.calendar__day--today {
+  border-color: var(--success);
+  background: var(--success-soft);
+  color: var(--success);
+}
+
 /* ═══ FILTER ═══ */
 .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
 .filter-bar input, .filter-bar select {
@@ -1011,6 +1174,7 @@ body {
       <div class="view-tabs" id="viewTabs">
         <button class="view-tab view-tab--active" data-view="transactions">交易明细</button>
         <button class="view-tab" data-view="monthly">月度统计</button>
+        <button class="view-tab" data-view="attendance">打卡</button>
         <button class="view-tab" data-view="ai">AI助手</button>
       </div>
       <div class="seller-tabs" id="sellerTabs">
@@ -1073,6 +1237,51 @@ body {
         </div>
       </div>
     <div id="monthlyList"></div>
+    </div>
+
+    <!-- 打卡视图 -->
+    <div id="attendanceView" style="display:none;">
+      <div class="section">
+        <div class="section__header">
+          <div class="section__title">打卡记录</div>
+          <div class="attendance-controls">
+            <button class="month-nav__btn" id="attendancePrevMonth" title="上月">‹</button>
+            <input type="month" id="attendanceMonth" style="height:32px;border:1px solid var(--border);border-radius:var(--radius-sm);padding:0 10px;font-size:0.8rem;background:var(--surface);color:var(--text);">
+            <button class="month-nav__btn" id="attendanceNextMonth" title="下月">›</button>
+          </div>
+        </div>
+        <button class="attendance-checkin-btn" id="attendanceCheckinBtn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          <span>今日打卡</span>
+        </button>
+        <div class="attendance-summary">
+          <div class="attendance-stat">
+            <span class="attendance-stat__label">本月打卡</span>
+            <span class="attendance-stat__value" id="attendanceDaysCount">0 天</span>
+          </div>
+          <div class="attendance-stat">
+            <span class="attendance-stat__label">底薪</span>
+            <span class="attendance-stat__value" id="attendanceBaseSalary" style="color:var(--success);">¥0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="calendar" id="attendanceCalendar">
+        <div class="calendar__weekdays">
+          <div class="calendar__weekday">日</div>
+          <div class="calendar__weekday">一</div>
+          <div class="calendar__weekday">二</div>
+          <div class="calendar__weekday">三</div>
+          <div class="calendar__weekday">四</div>
+          <div class="calendar__weekday">五</div>
+          <div class="calendar__weekday">六</div>
+        </div>
+        <div class="calendar__days" id="attendanceCalendarDays">
+          <!-- 日历格子由 JS 动态生成 -->
+        </div>
+      </div>
     </div>
 
     <div class="modal-overlay" id="reportModalOverlay" aria-hidden="true">
